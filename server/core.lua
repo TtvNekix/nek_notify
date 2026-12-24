@@ -1,30 +1,30 @@
-local VERSION = 1.0
+local VERSION = 1.1
 
 -- VERSION AND NAME CHECKER DON'T DELETE THIS IF YOU WANT TO RECEIVE NEW UPDATES
-AddEventHandler('onResourceStart', function(resourceName)
-    if GetCurrentResourceName() == resourceName then
-        function checkVersion(error, latestVersion, headers)
-			local currentVersion = VERSION
-            local name = "[^4nek_notify^7]"
-            Citizen.Wait(2000)
-            
-			if tonumber(currentVersion) < tonumber(latestVersion) then
-				print(name .. " ^1is outdated.\nCurrent version: ^8" .. currentVersion .. "\nNewest version: ^2" .. latestVersion .. "\n^3Update^7: https://github.com/TtvNekix/nek_notify")
-			else
-				print(name .. " is updated.")
-			end
-		end
+local name = "[^4nek_notify^7]"
 
-		function checkUpdates(error2, update, headers2)
-			local updates = update
-			local name = "[^4nek_notify^7]"
-            Citizen.Wait(3000)
-            
-			print(name .." Last Updates \n[\n".. tostring(updates) .."]")
-		end
-	
-		PerformHttpRequest("https://raw.githubusercontent.com/TtvNekix/notifychecker/main/version", checkVersion, "GET")
-		PerformHttpRequest("https://raw.githubusercontent.com/TtvNekix/notifychecker/main/updates", checkUpdates, "GET")
+local function checkVersion(status, latestVersion)
+    -- GitHub may not answer: say it and carry on.
+    local newest = status == 200 and tonumber(latestVersion)
+    if not newest then
+        print(name .. " could not check for updates.")
+    elseif VERSION < newest then
+        print(name .. " ^1is outdated.\nCurrent version: ^8" .. VERSION .. "\nNewest version: ^2" .. newest .. "\n^3Update^7: https://github.com/TtvNekix/nek_notify")
+    else
+        print(name .. " is updated.")
     end
+end
+
+local function showUpdates(status, updates)
+    if status == 200 and updates then
+        print(name .. " Last Updates \n[\n" .. updates .. "]")
+    end
+end
+
+AddEventHandler('onResourceStart', function(resourceName)
+    if GetCurrentResourceName() ~= resourceName then return end
+    Wait(2000)
+    PerformHttpRequest("https://raw.githubusercontent.com/TtvNekix/notifychecker/main/version", checkVersion, "GET")
+    PerformHttpRequest("https://raw.githubusercontent.com/TtvNekix/notifychecker/main/updates", showUpdates, "GET")
 end)
 -----------------------------------
